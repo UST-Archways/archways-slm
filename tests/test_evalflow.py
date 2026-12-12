@@ -353,3 +353,7 @@ def test_rules10_is_a_named_set_outside_the_default_and_the_drift_check():
     assert module.DEFAULT_SETS == ("e2e34", "taglish10", "flow13")
     assert module.SETS["rules10"][1] == "snapshot"
     assert module.SETS["rules10"][0].name == "rules_cases.jsonl"
+    assert module.SETS["synonym25"] == (
+        module.LOCAL / "synonym_cases.jsonl",
+        "snapshot",
+    )

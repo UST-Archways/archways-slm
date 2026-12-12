@@ -108,9 +108,12 @@ SETS = {
     # v2 fix (a)'s dev set (docs/plans/v2-improvements.md): drafted from the
     # snapshot, labelled by the user 2026-11-18, SHA-256 in the devlog.
     "rules10": (LOCAL / "rules_cases.jsonl", "snapshot"),
+    # The v3 dev set (docs/plans/v3-synonyms.md section 2): written by the user
+    # 2026-12-12 to test synonyms (not held-out); SHA-256 in the devlog.
+    "synonym25": (LOCAL / "synonym_cases.jsonl", "snapshot"),
 }
 # The v1 dev sets: the default, and what --verify-baseline replays
-# (baseline-1.json has exactly these). rules10 runs only when named.
+# (baseline-1.json has exactly these). rules10 and synonym25 run only when named.
 DEFAULT_SETS = ("e2e34", "taglish10", "flow13")
 QUERY_N_PREDICT = 64  # assistant-ts N_PREDICT.query
 MATCHER = "and_v3"  # feedindex.search_feed
@@ -834,10 +837,10 @@ def main() -> None:
     parser.add_argument("--ids", default="")
     parser.add_argument("--model", default="qwen3:0.6b")
     parser.add_argument("--compare", nargs=2, type=Path, metavar="RUN")
-    parser.add_argument("--rank", choices=["rank_v1"], default=None)
+    parser.add_argument("--rank", choices=["rank_v1", "rank_v2"], default=None)
     parser.add_argument("--retry", choices=["retry_v1"], default=None)
     parser.add_argument(
-        "--matcher", choices=["and_v3", "and_v4", "and_v5"], default=MATCHER
+        "--matcher", choices=["and_v3", "and_v4", "and_v5", "and_v6"], default=MATCHER
     )
     parser.add_argument("--excerpt", choices=["excerpt_v2_centred"], default=None)
     parser.add_argument("--answer-prompt", choices=sorted(ANSWER_PROMPTS), default="v1")
