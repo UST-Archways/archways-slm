@@ -19,6 +19,46 @@ Template:
 
 ---
 
+## 2026-12-12: v3 built and measured: synonyms v4 + and_v6 (whole-word keys) + rank_v2 (ordinals); keep rule passes; awaiting the user's keep decision
+
+- **Date:** 2026-12-12 (+08:00)
+- **Plan:** `docs/plans/v3-synonyms.md`, approved by the user with decisions 1–6, and pre-registered (`7e781fb`) before any check, vector or code.
+- **What changed:**
+  - **Candidates and checks:** `contracts/synonym_candidates_v4.json` (52 candidates) and `scripts/build_synonyms_v4.py` (checks V1–V8).
+    - Frozen `contracts/search_synonyms_v4.json`, SHA-256 `530135fd2ea39bfdc2fb9d8546e059acc151a5436f4bc68473e60d4cd745e0d8`.
+    - 48 new terms (20 whole-word); `semestre` merged into its v3 key.
+    - Dropped: una (V1), enlist (V4), bagsak (V7); withdraw lost "drop" (V5).
+  - **Hand-written vectors, before code:** `tests/vectors/and_v6_vectors.json` (13 cases, one per Step 1 collision) and `tests/vectors/rank_v2_vectors.json` (8 cases, including the 2nd-semester order).
+  - **Python:** matcher and_v6 (`fakebackend.whole_word_keys`, plural_groups) and rank_v2 (`rank.terms_for`, `question_terms_v2`, `ordinal_found`). `feedindex` accepts and_v6.
+  - **assistant-ts:** `SYNONYMS_V4`, `WHOLE_WORD_V4` and `RANK_V2_ORDINAL_WORDS` are generated. `search.ts` and `rank.ts` are ported, with runners and tests for both vector sets, also wired into the Hermes driver.
+  - **eval_flow.py:** set `synonym25`, `--matcher and_v6`, `--rank rank_v2`.
+  - **Two old tests** used "rank_v2" as their example of an unknown rank. They now use "rank_v3" (Python `test_rank.py`, TS `rank.test.ts`).
+- **synonym25:** `data/local/synonym_cases.jsonl` (gitignored), 26 cases with `now` 2026-11-17T10:00:00+08:00 and `data` snapshot added, nothing else. SHA-256 `4c76b4aab5c691df5a0190a05339867059434f4648ebf1752bf56c56b747f882`. A dev set written to test synonyms, not held-out; in-sample for v4 (plan section 2).
+- **How it was verified:**
+  - **Tests:** `uv run pytest -q` → `1670 passed, 2 skipped`; ruff clean. `export_search_ts.py`, `export_assistant_ts.py`, `export_assistant_vectors.py` and `build_synonyms_v4.py` with `--check` are all up to date.
+  - **Node:** `npm test` → 344/344.
+  - **Hermes:** `npm run test:hermes` → all sets pass, including and_v6 26/26 and rank_v2 16/16.
+  - **Vectors:** they passed as hand-written on the first run. No expected value was changed.
+  - **Deliberate breakage:** every mutation was caught.
+    - Python, by in-process patches: no whole-word keys, no ordinal blanking, substring ordinal match, ordinals double-counted as words, semestre merge removed.
+    - TS, by editing the compiled JS and then rebuilding: the first four of those.
+  - **Runs** (commit `ce3a626`, clean tree, qwen3:0.6b, cold settings):
+    - `v3-base.json` (FINAL_V2 + window_v1, all 5 sets). Its 57 cases shared with `kept-v1.json` are identical.
+    - `v3-v4.json` and `v3-v4r2.json` (`--reuse-queries v3-base.json`).
+  - **Keep rule (case by case, all sets): PASS** for v4 against base and for v4+rank_v2 against v4.
+    - No lost AI-correct, helpful or clean trap; no new unsafe; no trap answered.
+    - synonym25 helpful 8 → 11 → 11 of 21 (syn01, syn03, syn08 became helpful; syn13's list cleaner). Every other set and case is unchanged.
+    - traps_unrelated_list unchanged per set: e2e34 1, taglish10 1, flow13 0, synonym25 0.
+    - **Ordinal guard count: 0** everywhere, so no guard_v2.
+  - **rank_v2 changed no case** on the dev sets (the model's queries never produce an ordinal tie). The phone bug order is covered only by vector R1.
+  - Full per-set table and case list: plan section 8.2.
+- **Commits:** `7e781fb`, `3fcfcd7`, `98e8926`, `a1d2e94`, `d611e0c`, `ce3a626`, `91be5e6`, and this `docs:` commit. Not pushed.
+- **Open questions / next:**
+  - **The user's keep decision** on v4/and_v6 and on rank_v2 (it passes the rule, but has no dev effect). Then freeze FINAL_V3, set the phone defaults, export vectors and report the re-vendor commit.
+  - **Future work (not tuned here):** the remaining synonym25 misses are query-formation and AND-matching limits.
+
+---
+
 ## 2026-12-12: v3 phase, Step 1 diagnosis of the "2nd semester" bug (no changes); synonym25 label checks
 
 - **Date:** 2026-12-12 (+08:00)
