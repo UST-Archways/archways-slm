@@ -19,6 +19,29 @@ Template:
 
 ---
 
+## 2026-12-12: v3 phase, Step 1 diagnosis of the "2nd semester" bug (no changes); synonym25 label checks
+
+- **Date:** 2026-12-12 (+08:00)
+- **Scope:** diagnosis only. No code, contract, case file or label changed. Scripts lived in a temp folder outside the repo. Plan for v3 (synonyms v4, rank_v2, synonym25) is proposed to the user and **not yet approved**.
+- **Replay:** FINAL_V2 + window_v1, qwen3:0.6b on Ollama, snapshot, fixed now 2026-11-17T10:00:00+08:00.
+  - "Kailan yung online enlistment para sa 2nd semester?": query `{"query": "online enlistment", "days": 30}`; and_v5 matches 0 rows in 30 days, window_v1 falls back, still 0; path `not_found`. No snapshot row contains "enlistment".
+  - "When does the 2nd semester start?": query `{"query": "semester", "days": 30}`; 1 match (row 57, via the word "semester"; 1 point); answer guarded (`unsupported_date`, `unsupported_number`); path `guard_fired`, list = row 57.
+  - **Where the Second Term rows (14, 51) are lost:** at the matcher, in both questions. No row says "semester" or "2nd"; they say "Second Term". rank_v1 never sees them.
+  - **rank_v1 and "2nd":** `question_terms` gives the number anchor 2 for both questions ("2nd" is dropped as a word because it has a digit). Only row 46 has the number 2. So the ordinal never helps a term row.
+  - **Counterfactual (in-memory map only, not a proposal):** with semester→term and 2nd→second, the query "semester" on the English question ranks rows 59 and 52 (First Term) above 14 (all 2 points; newest first breaks the tie). That is the reported bug: the ordinal carries no rank signal under rank_v1.
+  - The phone's own query for the bug was not available. Replay greedy on Ollama may differ from the phone.
+- **Corpus pre-checks (snapshot + seed):** "term" occurs inside "midterm" (fails lexicon C5 as an expansion); "sem", "cr", "dl", "tor", "inc", "una", "prof" occur inside longer tokens (fail C4 as keys); most of the user's keys are English words (fail C2 as written).
+- **synonym25 label checks (reported, labels not changed):**
+  - Traps syn21–syn25: no answering row found. Near misses: syn22 → row 17 (founder of the Order of Preachers, classes suspended on another date); syn23 → row 56 (mentions the carpark building); syn24 → freshmen rows 22, 23, 33, 48.
+  - Row 8 supports syn20 ("enrolled", "pass"; the literal "special pass" is not in the row). Row 14 supports syn26 ("January 15").
+  - Every must-have of the 21 answerable cases is in its source row, but syn04 and syn05 have none in the first 500 code points (the excerpt the model sees), and syn06 only "micro-credential".
+  - Ordinals in existing dev questions: taglish-02 ("2nd yr"), flow13 q02 ("415th").
+- **How it was verified:** read-only probe scripts over `eval_flow.run_case` / `search_feed_window` / `rank.points`; outputs read by hand.
+- **Commits:** this `docs:` commit. Not pushed.
+- **Open questions / next:** the user's approval of the v3 plan and the decisions listed with it.
+
+---
+
 ## 2026-11-20: Phone smoke test of FINAL_V2 (by the user): real date and a simulated 2026-12-10
 
 - **Date:** 2026-11-20 (+08:00)
