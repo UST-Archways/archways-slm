@@ -1,0 +1,568 @@
+{
+ "$comment": "Synonyms v4 CANDIDATES (v3 phase, docs/plans/v3-synonyms.md section 3), written 2026-12-12 by Claude Code from general knowledge and the user's categories, BEFORE the v4 checks ran. Claude Code had seen the synonym25 dev questions (pasted by the user) and Step 1's corpus pre-checks; synonym25 is in-sample for v4. Order is the keep order (V8). The frozen map is what survives checks V1-V8 (scripts/build_synonyms_v4.py). Never edit; a change is a new version.",
+ "name": "synonym_candidates_v4",
+ "terms": [
+  {
+   "key": "1st",
+   "class": "ordinal",
+   "category": "calendar",
+   "expansions": [
+    "first"
+   ],
+   "whole_word": true,
+   "reason": "digit ordinal; announcements spell ordinals out (First Term)"
+  },
+  {
+   "key": "2nd",
+   "class": "ordinal",
+   "category": "calendar",
+   "expansions": [
+    "second"
+   ],
+   "whole_word": true,
+   "reason": "digit ordinal; announcements spell ordinals out (Second Term)"
+  },
+  {
+   "key": "3rd",
+   "class": "ordinal",
+   "category": "calendar",
+   "expansions": [
+    "third"
+   ],
+   "whole_word": true,
+   "reason": "digit ordinal; announcements spell ordinals out"
+  },
+  {
+   "key": "4th",
+   "class": "ordinal",
+   "category": "calendar",
+   "expansions": [
+    "fourth"
+   ],
+   "whole_word": true,
+   "reason": "digit ordinal (year levels)"
+  },
+  {
+   "key": "5th",
+   "class": "ordinal",
+   "category": "calendar",
+   "expansions": [
+    "fifth"
+   ],
+   "whole_word": true,
+   "reason": "digit ordinal (year levels)"
+  },
+  {
+   "key": "unang",
+   "class": "tl",
+   "category": "calendar",
+   "expansions": [
+    "first"
+   ],
+   "whole_word": false,
+   "reason": "Filipino 'first' (linked form)"
+  },
+  {
+   "key": "una",
+   "class": "tl",
+   "category": "calendar",
+   "expansions": [
+    "first"
+   ],
+   "whole_word": false,
+   "reason": "Filipino 'first'"
+  },
+  {
+   "key": "ikalawa",
+   "class": "tl",
+   "category": "calendar",
+   "expansions": [
+    "second"
+   ],
+   "whole_word": false,
+   "reason": "Filipino 'second'"
+  },
+  {
+   "key": "ikalawang",
+   "class": "tl",
+   "category": "calendar",
+   "expansions": [
+    "second"
+   ],
+   "whole_word": false,
+   "reason": "Filipino 'second' (linked form)"
+  },
+  {
+   "key": "ikatlo",
+   "class": "tl",
+   "category": "calendar",
+   "expansions": [
+    "third"
+   ],
+   "whole_word": false,
+   "reason": "Filipino 'third'"
+  },
+  {
+   "key": "ikatlong",
+   "class": "tl",
+   "category": "calendar",
+   "expansions": [
+    "third"
+   ],
+   "whole_word": false,
+   "reason": "Filipino 'third' (linked form)"
+  },
+  {
+   "key": "semester",
+   "class": "en",
+   "category": "calendar",
+   "expansions": [
+    "first term",
+    "second term",
+    "special term"
+   ],
+   "whole_word": false,
+   "reason": "students say semester; UST announcements say First/Second/Special Term"
+  },
+  {
+   "key": "sem",
+   "class": "abbr",
+   "category": "calendar",
+   "expansions": [
+    "first term",
+    "second term",
+    "special term"
+   ],
+   "whole_word": true,
+   "reason": "short for semester; whole word so seminar/disseminated don't match"
+  },
+  {
+   "key": "semestre",
+   "class": "tl",
+   "category": "calendar",
+   "expansions": [
+    "first term",
+    "second term",
+    "special term"
+   ],
+   "whole_word": false,
+   "reason": "Filipino/Spanish 'semester'; UST says term"
+  },
+  {
+   "key": "summer",
+   "class": "en",
+   "category": "calendar",
+   "expansions": [
+    "special term"
+   ],
+   "whole_word": false,
+   "reason": "UST's summer session is the Special Term (Summer)"
+  },
+  {
+   "key": "sembreak",
+   "class": "tl",
+   "category": "calendar",
+   "expansions": [
+    "semestral break",
+    "term break"
+   ],
+   "whole_word": false,
+   "reason": "Taglish slang for the break between terms"
+  },
+  {
+   "key": "prelims",
+   "class": "en",
+   "category": "calendar",
+   "expansions": [
+    "preliminary"
+   ],
+   "whole_word": false,
+   "reason": "students say prelims; announcements say preliminary examinations"
+  },
+  {
+   "key": "enlistment",
+   "class": "en",
+   "category": "enrollment",
+   "expansions": [
+    "enrollment",
+    "enrolment"
+   ],
+   "whole_word": false,
+   "reason": "students say enlistment for enrolling in sections; UST says enrollment"
+  },
+  {
+   "key": "enlist",
+   "class": "en",
+   "category": "enrollment",
+   "expansions": [
+    "enroll",
+    "enrol"
+   ],
+   "whole_word": false,
+   "reason": "verb form of enlistment; UST says enroll"
+  },
+  {
+   "key": "withdraw",
+   "class": "en",
+   "category": "enrollment",
+   "expansions": [
+    "dropping",
+    "drop"
+   ],
+   "whole_word": false,
+   "reason": "students say withdraw a subject; UST says dropping of courses"
+  },
+  {
+   "key": "singko",
+   "class": "tl",
+   "category": "grades",
+   "expansions": [
+    "failing",
+    "failed",
+    "5.00"
+   ],
+   "whole_word": false,
+   "reason": "Filipino slang for the failing grade 5.0"
+  },
+  {
+   "key": "5.0",
+   "class": "abbr",
+   "category": "grades",
+   "expansions": [
+    "failing",
+    "failed",
+    "5.00"
+   ],
+   "whole_word": true,
+   "reason": "the failing grade written as a number; whole word so 15.0 doesn't match"
+  },
+  {
+   "key": "dl",
+   "class": "abbr",
+   "category": "grades",
+   "expansions": [
+    "dean's list",
+    "dean’s list"
+   ],
+   "whole_word": true,
+   "reason": "Dean's List abbreviation; whole word so deadline doesn't match"
+  },
+  {
+   "key": "inc",
+   "class": "abbr",
+   "category": "grades",
+   "expansions": [
+    "incomplete"
+   ],
+   "whole_word": true,
+   "reason": "the INC (incomplete) grade; whole word so including doesn't match"
+  },
+  {
+   "key": "gwa",
+   "class": "abbr",
+   "category": "grades",
+   "expansions": [
+    "general weighted average",
+    "weighted average"
+   ],
+   "whole_word": true,
+   "reason": "general weighted average abbreviation"
+  },
+  {
+   "key": "bagsak",
+   "class": "tl",
+   "category": "grades",
+   "expansions": [
+    "failing",
+    "failed"
+   ],
+   "whole_word": false,
+   "reason": "Filipino 'failed'"
+  },
+  {
+   "key": "tor",
+   "class": "abbr",
+   "category": "documents",
+   "expansions": [
+    "transcript"
+   ],
+   "whole_word": true,
+   "reason": "Transcript of Records abbreviation; whole word so monitor doesn't match"
+  },
+  {
+   "key": "otr",
+   "class": "abbr",
+   "category": "documents",
+   "expansions": [
+    "transcript"
+   ],
+   "whole_word": true,
+   "reason": "Official Transcript of Records abbreviation"
+  },
+  {
+   "key": "gmc",
+   "class": "abbr",
+   "category": "documents",
+   "expansions": [
+    "good moral"
+   ],
+   "whole_word": true,
+   "reason": "good moral certificate abbreviation"
+  },
+  {
+   "key": "coe",
+   "class": "abbr",
+   "category": "documents",
+   "expansions": [
+    "certificate of enrollment",
+    "certificate of enrolment"
+   ],
+   "whole_word": true,
+   "reason": "certificate of enrollment abbreviation"
+  },
+  {
+   "key": "cor",
+   "class": "abbr",
+   "category": "documents",
+   "expansions": [
+    "certificate of registration"
+   ],
+   "whole_word": true,
+   "reason": "certificate of registration abbreviation"
+  },
+  {
+   "key": "lift",
+   "class": "en",
+   "category": "facilities",
+   "expansions": [
+    "elevator"
+   ],
+   "whole_word": false,
+   "reason": "Philippine English 'lift' for elevator"
+  },
+  {
+   "key": "cr",
+   "class": "abbr",
+   "category": "facilities",
+   "expansions": [
+    "comfort room",
+    "restroom",
+    "toilet"
+   ],
+   "whole_word": true,
+   "reason": "comfort room abbreviation; whole word so accreditation doesn't match"
+  },
+  {
+   "key": "banyo",
+   "class": "tl",
+   "category": "facilities",
+   "expansions": [
+    "comfort room",
+    "restroom",
+    "toilet",
+    "bathroom"
+   ],
+   "whole_word": false,
+   "reason": "Filipino 'bathroom'"
+  },
+  {
+   "key": "kubeta",
+   "class": "tl",
+   "category": "facilities",
+   "expansions": [
+    "comfort room",
+    "restroom",
+    "toilet"
+   ],
+   "whole_word": false,
+   "reason": "Filipino 'toilet'"
+  },
+  {
+   "key": "palikuran",
+   "class": "tl",
+   "category": "facilities",
+   "expansions": [
+    "comfort room",
+    "restroom",
+    "toilet"
+   ],
+   "whole_word": false,
+   "reason": "Filipino 'toilet'"
+  },
+  {
+   "key": "aircon",
+   "class": "tl",
+   "category": "facilities",
+   "expansions": [
+    "air-condition",
+    "air condition"
+   ],
+   "whole_word": false,
+   "reason": "Taglish 'aircon'"
+  },
+  {
+   "key": "prof",
+   "class": "abbr",
+   "category": "people",
+   "expansions": [
+    "professor",
+    "faculty"
+   ],
+   "whole_word": true,
+   "reason": "short for professor; whole word so professors isn't matched by the key itself"
+  },
+  {
+   "key": "profs",
+   "class": "abbr",
+   "category": "people",
+   "expansions": [
+    "professor",
+    "faculty"
+   ],
+   "whole_word": true,
+   "reason": "plural of prof"
+  },
+  {
+   "key": "teacher",
+   "class": "en",
+   "category": "people",
+   "expansions": [
+    "faculty",
+    "professor"
+   ],
+   "whole_word": false,
+   "reason": "students say teacher; UST says faculty"
+  },
+  {
+   "key": "instructor",
+   "class": "en",
+   "category": "people",
+   "expansions": [
+    "faculty"
+   ],
+   "whole_word": false,
+   "reason": "UST says faculty"
+  },
+  {
+   "key": "org",
+   "class": "abbr",
+   "category": "people",
+   "expansions": [
+    "organization",
+    "organisation"
+   ],
+   "whole_word": true,
+   "reason": "student organization abbreviation"
+  },
+  {
+   "key": "orgs",
+   "class": "abbr",
+   "category": "people",
+   "expansions": [
+    "organization",
+    "organisation"
+   ],
+   "whole_word": true,
+   "reason": "plural of org"
+  },
+  {
+   "key": "bisita",
+   "class": "tl",
+   "category": "people",
+   "expansions": [
+    "visitor",
+    "guest"
+   ],
+   "whole_word": false,
+   "reason": "Filipino 'visitor'"
+  },
+  {
+   "key": "munisipyo",
+   "class": "tl",
+   "category": "people",
+   "expansions": [
+    "local government",
+    "municipal"
+   ],
+   "whole_word": false,
+   "reason": "Filipino 'municipal hall / LGU'"
+  },
+  {
+   "key": "tigil-pasada",
+   "class": "tl",
+   "category": "disruptions",
+   "expansions": [
+    "transport strike",
+    "strike"
+   ],
+   "whole_word": false,
+   "reason": "Filipino 'transport strike'"
+  },
+  {
+   "key": "pagpapausok",
+   "class": "tl",
+   "category": "disruptions",
+   "expansions": [
+    "fogging"
+   ],
+   "whole_word": false,
+   "reason": "Filipino 'fogging' (anti-mosquito)"
+  },
+  {
+   "key": "brownout",
+   "class": "en",
+   "category": "disruptions",
+   "expansions": [
+    "power interruption",
+    "power outage"
+   ],
+   "whole_word": false,
+   "reason": "Philippine English brownout; announcements say power interruption"
+  },
+  {
+   "key": "civilian",
+   "class": "en",
+   "category": "dress",
+   "expansions": [
+    "wash day",
+    "non-uniform"
+   ],
+   "whole_word": false,
+   "reason": "'civilian day' is campus slang for the non-uniform wash day"
+  },
+  {
+   "key": "sando",
+   "class": "tl",
+   "category": "dress",
+   "expansions": [
+    "sleeveless"
+   ],
+   "whole_word": false,
+   "reason": "Filipino 'sleeveless top'"
+  },
+  {
+   "key": "tsinelas",
+   "class": "tl",
+   "category": "dress",
+   "expansions": [
+    "slippers",
+    "sandals",
+    "flip-flops"
+   ],
+   "whole_word": false,
+   "reason": "Filipino 'slippers'"
+  },
+  {
+   "key": "chinelas",
+   "class": "tl",
+   "category": "dress",
+   "expansions": [
+    "slippers",
+    "sandals",
+    "flip-flops"
+   ],
+   "whole_word": false,
+   "reason": "variant spelling of tsinelas"
+  }
+ ]
+}
