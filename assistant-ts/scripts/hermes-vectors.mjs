@@ -30,6 +30,8 @@ const rankVectorsPath = join(root, "..", "tests", "vectors", "rank_vectors.json"
 const retryVectorsPath = join(root, "..", "tests", "vectors", "retry_vectors.json");
 const andV4VectorsPath = join(root, "..", "tests", "vectors", "and_v4_vectors.json");
 const andV5VectorsPath = join(root, "..", "tests", "vectors", "and_v5_vectors.json");
+const andV6VectorsPath = join(root, "..", "tests", "vectors", "and_v6_vectors.json");
+const rankV2VectorsPath = join(root, "..", "tests", "vectors", "rank_v2_vectors.json");
 const gateVectorsPath = join(root, "..", "tests", "vectors", "gate_vectors.json");
 const windowVectorsPath = join(root, "..", "tests", "vectors", "window_vectors.json");
 const stripNfVectorsPath = join(root, "..", "tests", "vectors", "strip_nf_vectors.json");
@@ -72,6 +74,16 @@ log("hermes and_v5 vectors: " + andV5Report.passed + "/" + andV5Report.total + "
     andV5Report.failed + " failed");
 for (var a5 = 0; a5 < andV5Report.failures.length; a5++) log("FAIL " + andV5Report.failures[a5]);
 if (andV5Report.failed) { throw new Error("and_v5 vectors failed"); }
+var andV6Report = runAndV6Vectors(AND_V6_VECTORS);
+log("hermes and_v6 vectors: " + andV6Report.passed + "/" + andV6Report.total + " passed, " +
+    andV6Report.failed + " failed");
+for (var a6 = 0; a6 < andV6Report.failures.length; a6++) log("FAIL " + andV6Report.failures[a6]);
+if (andV6Report.failed) { throw new Error("and_v6 vectors failed"); }
+var rankV2Report = runRankV2Vectors(RANK_V2_VECTORS);
+log("hermes rank_v2 vectors: " + rankV2Report.passed + "/" + rankV2Report.total + " passed, " +
+    rankV2Report.failed + " failed");
+for (var r2 = 0; r2 < rankV2Report.failures.length; r2++) log("FAIL " + rankV2Report.failures[r2]);
+if (rankV2Report.failed) { throw new Error("rank_v2 vectors failed"); }
 var gateReport = runGateVectors(GATE_VECTORS);
 log("hermes gate vectors: " + gateReport.passed + "/" + gateReport.total + " passed, " +
     gateReport.failed + " failed");
@@ -231,6 +243,8 @@ const BUNDLE_FILES = [
   ["assistant-ts", "src", "retryVectors.js"],
   ["assistant-ts", "src", "andV4Vectors.js"],
   ["assistant-ts", "src", "andV5Vectors.js"],
+  ["assistant-ts", "src", "andV6Vectors.js"],
+  ["assistant-ts", "src", "rankV2Vectors.js"],
   ["assistant-ts", "src", "gateVectors.js"],
   ["assistant-ts", "src", "window.js"],
   ["assistant-ts", "src", "windowVectors.js"],
@@ -268,6 +282,8 @@ const bundle = [
   "var RETRY_VECTORS = " + readFileSync(retryVectorsPath, "utf8").trim() + ";",
   "var AND_V4_VECTORS = " + readFileSync(andV4VectorsPath, "utf8").trim() + ";",
   "var AND_V5_VECTORS = " + readFileSync(andV5VectorsPath, "utf8").trim() + ";",
+  "var AND_V6_VECTORS = " + readFileSync(andV6VectorsPath, "utf8").trim() + ";",
+  "var RANK_V2_VECTORS = " + readFileSync(rankV2VectorsPath, "utf8").trim() + ";",
   "var GATE_VECTORS = " + readFileSync(gateVectorsPath, "utf8").trim() + ";",
   "var WINDOW_VECTORS = " + readFileSync(windowVectorsPath, "utf8").trim() + ";",
   "var STRIP_NF_VECTORS = " + readFileSync(stripNfVectorsPath, "utf8").trim() + ";",

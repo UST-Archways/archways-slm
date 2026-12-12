@@ -25,7 +25,7 @@ test("runRankVectors reports every rank vector passing", () => {
 
 test("rankScorer: null keeps newest first, an unknown version throws", () => {
   assert.equal(rankScorer(null, "anything"), undefined);
-  assert.throws(() => rankScorer("rank_v2" as "rank_v1", "q"));
+  assert.throws(() => rankScorer("rank_v3" as "rank_v1", "q"));
 });
 
 test("makeFeedSearch with rank needs the question; without rank it ignores it", async () => {

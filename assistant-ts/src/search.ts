@@ -30,20 +30,30 @@ import {
   SYNONYMS,
   SYNONYMS_V2,
   SYNONYMS_V3,
+  SYNONYMS_V4,
+  WHOLE_WORD_V4,
   WORD_RANGES,
 } from "./searchData.ts";
 
 /**
  * and_v3, or and_v4 = and_v3's rules with SYNONYMS_V2 (accuracy-phase.md (c)),
- * or and_v5 = and_v3's rules with SYNONYMS_V3 (v2 fix (e), the Taglish lexicon v1).
+ * or and_v5 = and_v3's rules with SYNONYMS_V3 (v2 fix (e), the Taglish lexicon v1),
+ * or and_v6 = and_v3's rules with SYNONYMS_V4, where a WHOLE_WORD_V4 key matches
+ * only as a whole word (docs/plans/v3-synonyms.md section 4).
  */
-export type Matcher = "and_v3" | "and_v4" | "and_v5";
+export type Matcher = "and_v3" | "and_v4" | "and_v5" | "and_v6";
 
 export function synonymsFor(matcher: Matcher): { readonly [word: string]: readonly string[] } {
   if (matcher === "and_v3") return SYNONYMS;
   if (matcher === "and_v4") return SYNONYMS_V2;
   if (matcher === "and_v5") return SYNONYMS_V3;
+  if (matcher === "and_v6") return SYNONYMS_V4;
   throw new Error("unknown matcher");
+}
+
+/** The keys of a synonym map that match only as whole words (and_v6; fakebackend.whole_word_keys). */
+export function wholeWordKeys(synonymMap: { readonly [word: string]: readonly string[] }): readonly string[] {
+  return synonymMap === SYNONYMS_V4 ? WHOLE_WORD_V4 : [];
 }
 
 /** One indexed feed item. */
@@ -124,17 +134,24 @@ function splitPython(text: string): string[] {
   return words;
 }
 
-/** and_v3 groups: [word and its synonyms, [plural alternative] or []]. */
+/**
+ * and_v3 groups: [substring alternatives (the word and its synonyms), whole-word
+ * alternatives ([plural alternative] or [])]. A whole_word key (and_v6) moves
+ * from the first list to the front of the second.
+ */
 export function queryGroups(
   query: string,
   synonymMap: { readonly [word: string]: readonly string[] } = SYNONYMS,
 ): [string[], string[]][] {
   const out: [string[], string[]][] = [];
+  const whole = wholeWordKeys(synonymMap);
   for (const word of splitPython(query.toLowerCase())) {
     if (STOPWORDS.indexOf(word) !== -1) continue;
     const synonyms = Object.prototype.hasOwnProperty.call(synonymMap, word) ? synonymMap[word] : [];
     const stem = pluralAlternative(word);
-    out.push([[word].concat(synonyms), stem === null ? [] : [stem]]);
+    const stems = stem === null ? [] : [stem];
+    if (whole.indexOf(word) !== -1) out.push([synonyms.slice(), [word].concat(stems)]);
+    else out.push([[word].concat(synonyms), stems]);
   }
   return out;
 }

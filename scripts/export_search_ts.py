@@ -19,6 +19,9 @@ From the Python reference (ADR 0006: the search runs on the phone):
 - rank_v1 (accuracy-phase.md): RANK_STOPWORDS (contracts/rank_stopwords_v1.json
   via rank.RANK_STOPWORDS), ANCHOR_WEIGHT, and DIGIT_RANGES (Unicode Nd, the
   digits that disqualify a content word) from Python's unicodedata
+- and_v6 (docs/plans/v3-synonyms.md section 4): SYNONYMS_V4 and WHOLE_WORD_V4
+  (contracts/search_synonyms_v4.json via fakebackend)
+- rank_v2 (section 5): RANK_V2_ORDINAL_WORDS (rank.ORDINAL_WORDS)
 
 Deterministic; --check exits 1 if the committed file differs. ASCII only.
 """
@@ -37,6 +40,8 @@ from archways_assistant.fakebackend import (
     SYNONYMS,
     SYNONYMS_V2,
     SYNONYMS_V3,
+    SYNONYMS_V4,
+    WHOLE_WORD_V4,
     is_word_char,
 )
 
@@ -102,6 +107,13 @@ def render() -> str:
         "export const SYNONYMS_V3: { readonly [word: string]: readonly string[] } = "
         + literal(dict(sorted(SYNONYMS_V3.items())))
         + ";",
+        "export const SYNONYMS_V4: { readonly [word: string]: readonly string[] } = "
+        + literal(dict(sorted(SYNONYMS_V4.items())))
+        + ";",
+        "// and_v6: the v4 keys that match only as whole words.",
+        "export const WHOLE_WORD_V4: readonly string[] = "
+        + literal(sorted(WHOLE_WORD_V4))
+        + ";",
         "// Code points where Python's str.isspace() is true (query splitting).",
         "export const PY_SPACE: readonly number[] = ["
         + ", ".join(f"0x{c:04x}" for c in py_space)
@@ -122,6 +134,10 @@ def render() -> str:
         f"export const ANCHOR_WEIGHT = {rank.ANCHOR_WEIGHT};",
         "export const RANK_STOPWORDS: readonly string[] = "
         + literal(sorted(rank.RANK_STOPWORDS))
+        + ";",
+        "// rank_v2 (docs/plans/v3-synonyms.md section 5): ordinal word forms.",
+        "export const RANK_V2_ORDINAL_WORDS: { readonly [word: string]: number } = "
+        + literal(dict(sorted(rank.ORDINAL_WORDS.items())))
         + ";",
         "// Unicode Nd (decimal digits) as inclusive [start, end] pairs.",
         "export const DIGIT_RANGES: readonly number[] = [" + digit_flat + "];",

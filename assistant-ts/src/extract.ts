@@ -103,6 +103,7 @@ export function reducedTerms(question: string, phrases: string[][]): RankTerms {
     words: words,
     dates: terms.dates,
     numbers: terms.numbers,
+    ordinals: terms.ordinals,
     possible: terms.possible - (terms.words.length - words.length),
   };
 }
