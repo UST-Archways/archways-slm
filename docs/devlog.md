@@ -19,6 +19,44 @@ Template:
 
 ---
 
+## 2026-12-12: FINAL_V3 frozen (FINAL_V2 + and_v6 + rank_v2); phone defaults follow FINAL_V3; VERIFY OK at `541b9f0`
+
+- **Date:** 2026-12-12 (+08:00)
+- **Decision (user):** keep both, synonyms v4 (and_v6) and rank_v2. FINAL_V3 = FINAL_V2 + and_v6 + rank_v2.
+  - **and_v6:**
+    - helpful +3 on synonym25 (syn01, syn03, syn08)
+    - syn13's list is cleaner
+    - nothing worse on any set, and no trap became an AI answer
+  - **rank_v2: kept on design evidence.**
+    - Vector R1 reproduces the phone bug's tie.
+    - Zero dev effect, because no dev case contains that tie: a **coverage gap**.
+    - **Its phone benefit is unmeasured** until the user re-asks the original failing question on the phone.
+  - **AI-correct unchanged on all sets.** The remaining misses come from the model's query choice and from the model declining to answer from rows it found (model capacity), not from missing synonyms.
+- **What changed:**
+  - `frozen.FINAL_V3` (`ConfigV2`: rank_v2, and_v6, everything else FINAL_V2's). FINAL_V2 is unchanged: it is the v2 record and `eval_heldout.py --config final_v2`.
+  - `export_assistant_ts.py` now generates `PHONE_*` from FINAL_V3: `PHONE_RANK` "rank_v2" and `PHONE_MATCHER` "and_v6". The other phone defaults are unchanged, and window_v1 stays the fallback.
+  - `export_flow_test.py` searches with FINAL_V3.
+  - Tests: Python `test_frozen.py` (FINAL_V3 = FINAL_V2 with and_v6 and rank_v2; generated defaults); TS `frozen.test.ts` (the defaults and makeFeedSearch's default matcher). Comments in `flow.ts` updated.
+  - No held-out run: both held-out sets are closed, and FINAL_V3 is measured on dev sets only (entry below).
+- **How it was verified:**
+  - **Tests:** `uv run pytest -q` → `1671 passed, 2 skipped`; ruff clean. `export_search_ts.py`, `export_assistant_ts.py`, `export_assistant_vectors.py` and `export_feed_vectors.py` with `--check` are all up to date.
+  - **Node:** `npm test` → 344/344.
+  - **Hermes:** `npm run test:hermes` → all vector sets pass (and_v6 26/26, rank_v2 16/16), plus the askAssistant and runtime checks.
+  - **Drift check:** at `541b9f0` with a clean tree, `eval_flow.py --verify-baseline data/local/runs/baseline-1.json` → `VERIFY OK` (57/57 identical).
+  - **flow_test:**
+    - `export_flow_test.py` takes now from the wall clock. At 2026-12-12 every snapshot row is older than 30 days, and the exporter has no window_v1, so it returned empty results for all 13 questions. Today's date in the prompt also changed q03, q04 and q09's queries.
+    - That file was deleted and not used.
+    - Replaying `flow_test-v2.json`'s 13 query arguments through FINAL_V3's search at that file's now gives results identical to the v2 file. So the test app's existing flow_test data stays valid under FINAL_V3.
+- **Re-vendor commit for archways-mobile:** `541b9f0` (code). This devlog commit changes docs only.
+- **Commits:** `541b9f0` (`feat:`), and this `docs:` commit. Not pushed.
+- **Open questions / next:**
+  - the user re-vendors archways-mobile from `541b9f0`
+  - a phone smoke test that re-asks the original "2nd semester" question (rank_v2's only real-world check)
+  - then amend the integration guide to FINAL_V3
+  - **optional:** `export_flow_test.py` could take a fixed `--now` (it has none), so it doesn't depend on the wall clock
+
+---
+
 ## 2026-12-12: v3 built and measured: synonyms v4 + and_v6 (whole-word keys) + rank_v2 (ordinals); keep rule passes; awaiting the user's keep decision
 
 - **Date:** 2026-12-12 (+08:00)
