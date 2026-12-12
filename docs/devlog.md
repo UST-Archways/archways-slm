@@ -19,6 +19,35 @@ Template:
 
 ---
 
+## 2026-12-12: Phone check of FINAL_V3 (by the user): rank_v2's real-world check; integration guide amended to FINAL_V3; export_flow_test.py --now
+
+- **Date:** 2026-12-12 (+08:00)
+- **Phone check (the user's report, recorded as given):**
+  - archways-mobile re-vendored from `541b9f0`; Nothing Phone 3a Pro; a new dev build including expo-intent-launcher.
+  - All vector suites pass on Hermes, including and_v6 and rank_v2.
+  - The original failing question **"When does 2nd sem start?"** now returns **result: success, the Second Term announcement first**.
+  - **This is rank_v2's real-world check** (entry "FINAL_V3 frozen": kept on design evidence, with its phone benefit unmeasured until this question was re-asked). One question on one phone: it confirms the fix on the reported case, not a rate.
+  - The phone's query reply and scores were not reported, so whether and_v6, rank_v2 or both decided this order is unverified. Not reproduced on Ollama, and not scored.
+- **Integration guide** (`docs/integration/INTEGRATION.md`, `328f102`), amended to FINAL_V3:
+  - the status line and the vendor source (`541b9f0`, full hash)
+  - section 1: FINAL_V3 = FINAL_V2 + and_v6 + rank_v2, measured on dev sets only; the matcher and ranking rows
+  - section 3: the flow line
+  - section 5: the vendor commit and the vector screen (andV6/rankV2 runners)
+  - section 6: the search defaults
+  - section 7: the v3 dev results, the AI-correct limit (model capacity), rank_v2's evidence including this phone check, and no held-out number for FINAL_V3
+  - The FINAL_V2 mentions that remain are historical (the rules introduced there).
+- **export_flow_test.py --now** (`7f47b4c`):
+  - The option takes an ISO 8601 date and time with an offset, converted to Manila. It fixes the query prompt's date and the search instant. The bundle records `now_source` ("fixed" or "clock").
+  - Without the option the wall clock is used, as before.
+  - Answers the earlier problem: at the real date the snapshot is outside the 30-day window, and this search has no window_v1.
+- **How it was verified:**
+  - `uv run pytest -q` → `1677 passed, 2 skipped`; ruff clean. New `tests/test_export_flow_test.py`: a Manila offset is kept, "Z" becomes Manila, and these are refused: no offset, date only, not a date, an impossible month.
+  - At `7f47b4c` (clean tree), `export_flow_test.py --now 2026-11-20T09:03:01+08:00 --out data/local/flow_test-v3.json`: all 13 cases are identical to `flow_test-v2.json` (query reply, arguments, reply with format, results), and the file records `now_source` "fixed", and_v6, rank_v2. `data/local/` is gitignored; no announcement text is recorded here.
+- **Commits:** `328f102` (`docs:`), `7f47b4c` (`feat:`), and this `docs:` commit. Not pushed. `assistant-ts/src` and `guard-ts/src` are unchanged since `541b9f0`, so the vendored code stays current.
+- **Open questions / next:** none from these steps. `flow_test-v3.json` is available for the test app if wanted; its results equal the v2 file's.
+
+---
+
 ## 2026-12-12: FINAL_V3 frozen (FINAL_V2 + and_v6 + rank_v2); phone defaults follow FINAL_V3; VERIFY OK at `541b9f0`
 
 - **Date:** 2026-12-12 (+08:00)
