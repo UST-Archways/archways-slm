@@ -19,6 +19,14 @@ gitignored JSON list of {id, category, question, expected}):
    The test app's askAssistant() then applies strip_nf_v1 and the v2
    rules (contradiction, echo, past_date, extract) by default.
 
+--now ISO fixes the instant of both the query prompt's date and the search
+window (an ISO 8601 date and time WITH an offset, e.g.
+2026-11-20T09:00:00+08:00; converted to Manila). Without it the wall clock
+is used, as before. The snapshot rows are dated 2026-11-06/07 and this
+search has no window_v1, so a clock date after about 2026-12-07 finds
+nothing: pass --now to keep the export comparable. The bundle records
+now_source ("fixed" or "clock").
+
 Writes one JSON file for the test app's fake search (--out, which must be
 in a gitignored folder: it holds announcement text). Prints ids and
 numbers only. Talks only to Ollama on localhost; reads the snapshot file,
@@ -62,12 +70,33 @@ OPTIONS = {
 QUESTION_KEYS = {"id", "category", "question", "expected"}
 
 
+def parse_now(text: str) -> datetime:
+    """--now: an ISO 8601 date and time with an offset, as a Manila instant."""
+    try:
+        value = datetime.fromisoformat(text)
+    except ValueError:
+        raise argparse.ArgumentTypeError(
+            "--now must be an ISO 8601 date and time, e.g. 2026-11-20T09:00:00+08:00"
+        ) from None
+    if value.tzinfo is None or "T" not in text:
+        raise argparse.ArgumentTypeError(
+            "--now needs a date, a time and an offset, e.g. 2026-11-20T09:00:00+08:00"
+        )
+    return value.astimezone(MANILA)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--snapshot", type=Path, default=DEFAULT_SNAPSHOT)
     parser.add_argument("--questions", type=Path, default=DEFAULT_QUESTIONS)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--model", default="qwen3:0.6b")
+    parser.add_argument(
+        "--now",
+        type=parse_now,
+        default=None,
+        help="fixed instant, ISO 8601 with offset (default: the wall clock)",
+    )
     args = parser.parse_args()
 
     questions = json.loads(args.questions.read_text(encoding="utf-8"))
@@ -78,7 +107,7 @@ def main() -> None:
             )
     rows = load_snapshot(args.snapshot).rows
     contract = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
-    now = datetime.now(MANILA)
+    now = datetime.now(MANILA) if args.now is None else args.now
     system = fill_prompt(QUERY_PROMPT.read_text(encoding="utf-8"), now)
 
     with httpx.Client(timeout=300, trust_env=False) as client:
@@ -104,7 +133,8 @@ def main() -> None:
         version = ollama_version(client)
         print(
             f"ollama {version}  commit {git_commit()}  model {args.model}  "
-            f"config {FINAL_V3}  snapshot rows {len(rows)}  questions {len(questions)}"
+            f"config {FINAL_V3}  snapshot rows {len(rows)}  questions {len(questions)}  "
+            f"now {now.isoformat()} ({'clock' if args.now is None else 'fixed'})"
         )
         cases = []
         for item in questions:
@@ -147,6 +177,7 @@ def main() -> None:
     bundle = {
         "generated_at": now.isoformat(),
         "now_ms": int(now.timestamp() * 1000),
+        "now_source": "clock" if args.now is None else "fixed",
         "ollama": version,
         "commit": git_commit(),
         "model": args.model,
