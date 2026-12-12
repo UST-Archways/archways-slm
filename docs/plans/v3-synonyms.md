@@ -139,3 +139,68 @@ rank_v2 = rank_v1 (accuracy-phase.md, "rank_v1 rule, pre-registered"), with ordi
   - no new unsafe case
   - **Blocking:** any trap that becomes an AI answer (especially syn22 next to row 17 and syn24 next to the freshmen rows) fails the change, whatever else it does.
 - **The keep decision is the user's.** If kept: `frozen.FINAL_V3` = FINAL_V2 + the kept changes; the phone defaults follow it; vectors are exported; the commit for re-vendoring archways-mobile is reported.
+
+## 8. 2026-12-12: results (appended after the runs; sections 0–7 unchanged)
+
+### 8.1 v4 checks (`scripts/build_synonyms_v4.py`)
+
+- **Kept:** 48 new terms, 20 of them whole-word; `semestre` merged into its v3 key (+ "first term", "second term", "special term").
+- **Dropped or trimmed:**
+  - `una`: V1 shape (three letters and not whole-word). Section 6 predicted V2; it fell at V1 first.
+  - `enlist`: V4, it occurs inside "enlisting".
+  - `bagsak`: V7, no expansion that v3 didn't already have.
+  - `withdraw`: lost "drop" (V5, inside another word); kept "dropping".
+- No expansion was removed by V6 (the 25% rule).
+- `search_synonyms_v4.json` SHA-256: `530135fd2ea39bfdc2fb9d8546e059acc151a5436f4bc68473e60d4cd745e0d8`.
+
+**English keys, with their reason and result:**
+
+| key | reason | result |
+|---|---|---|
+| `semester` | students say semester; UST announcements say First/Second/Special Term | kept: first term, second term, special term |
+| `summer` | UST's summer session is the Special Term (Summer) | kept: special term |
+| `prelims` | students say prelims; announcements say preliminary examinations | kept: preliminary |
+| `enlistment` | students say enlistment for enrolling in sections; UST says enrollment | kept: enrollment, enrolment |
+| `enlist` | verb form of enlistment; UST says enroll | dropped (V4: inside "enlisting") |
+| `withdraw` | students say withdraw a subject; UST says dropping of courses | kept: dropping |
+| `lift` | Philippine English "lift" for elevator | kept: elevator |
+| `teacher` | students say teacher; UST says faculty | kept: faculty, professor |
+| `instructor` | UST says faculty | kept: faculty |
+| `brownout` | Philippine English brownout; announcements say power interruption | kept: power interruption, power outage |
+| `civilian` | "civilian day" is campus slang for the non-uniform wash day | kept: wash day, non-uniform |
+
+### 8.2 Evaluation (section 7)
+
+- **Runs** (`data/local/runs/`, all at `ce3a626`, clean tree):
+  - `v3-base.json`: cold. Its 57 cases shared with `kept-v1.json` are identical in query reply, answer reply, path and text.
+  - `v3-v4.json` and `v3-v4r2.json`: `--reuse-queries v3-base.json`.
+- **Keep rule: PASS for both,** on every set, case by case:
+  - `v4` against `base`: no lost AI-correct, no lost helpful, no lost clean trap, no new unsafe, **no trap answered**.
+  - `v4+r2` against `v4`: the same, and identical outcomes on every case.
+
+| set | AI-correct | helpful | traps clean | traps_unrelated_list | unsafe | ordinal guard |
+|---|---|---|---|---|---|---|
+| e2e34 | 18 → 18 → 18 /24 | 22 → 22 → 22 /24 | 10/10 | 1 → 1 → 1 | 0 | 0 |
+| taglish10 | 4 → 4 → 4 /6 | 5 → 5 → 5 /6 | 3/4 | 1 → 1 → 1 | 0 | 0 |
+| flow13 | 6 → 6 → 6 /12 | 12 → 12 → 12 /12 | 1/1 | 0 | 0 | 0 |
+| rules10 | 0 → 0 → 0 /10 | 7 → 7 → 7 /10 | – | – | 1 → 1 → 1 (pre-existing) | 0 |
+| synonym25 | 1 → 1 → 1 /21 | **8 → 11 → 11** /21 | 5/5 | 0 | 0 | 0 |
+
+(base → v4 → v4+r2)
+
+- **Changed cases (synonym25 only):**
+  - **syn01** (`online enlistment` → row 51): not_found → answer_not_found, **helpful**.
+  - **syn03** (`tor` → rows 59, 55; was 58, 57, 56, 59, 49): **helpful**.
+  - **syn08** (`lift` → row 49): not_found → answer_not_found, **helpful**.
+  - **syn13** (`inc` → row 39 only; was five rows, with matches on "including" and "inclement"): still helpful, a cleaner list.
+- **No other case in any set changed its result list.** That is checked by a retrieval replay of base's queries, and the answer replays agree.
+- **rank_v2 changed nothing on the dev sets.** With the model's actual queries, no case has a tie that an ordinal breaks.
+  - syn26's query was `class`, and row 14 was already first.
+  - The phone bug (Step 1, the query `semester` with "2nd") is covered only by vector R1, not by a dev run.
+- **Ordinal guard count:** 0 in every set and config, so no guard_v2 is proposed (decision 5).
+- **Helpful-only syn04, syn05, syn06:** not_found in all three configs. The model's queries (`tubig`, `consent form`, `certifications`) match no row.
+- **Still not helpful:** syn02, syn10, syn11, syn14, syn15, syn18, syn19 (plus the three above).
+  - Each is a query the model chose whose AND words aren't in the row: `withdrawal`, `naglalakad`, `cheating`, `summer classes`, `faculty evaluation`, `ba umakyat`, `work from home`.
+  - These are query-formation and AND limits, not missing synonyms. Nothing was added after the runs.
+- **AI-correct didn't rise anywhere.** The new hits end as answer_not_found (the model declines to answer and the list is shown).
+- **Traps:** all 5 synonym25 traps stay not_found in every config; syn22 and syn24 never reached rows 17 or 22/23/33/48.
