@@ -15,9 +15,22 @@ assistant-ts ports it (src/rank.ts).
   claims(title + "\\n" + body).dates; a number anchor in
   merged_claims([title + "\\n" + body]).numbers.
 - points = words found + 3 x anchors found; possible = words + 3 x anchors.
+
+rank_v2 (docs/plans/v3-synonyms.md section 5, pre-registered 2026-12-12;
+tests/vectors/rank_v2_vectors.json) is rank_v1 with ordinals:
+- ORDINAL_WORDS (1-3 word forms) and digit forms [1-5](st|nd|rd|th) are the
+  ordinal tokens of the question's rest (tokens inside a parsed date were
+  blanked, so they are not ordinals).
+- Digit-form ordinal tokens are blanked in the lowercased question before
+  claims(): "2nd" no longer gives the number anchor 2.
+- Ordinal tokens are not content words; their distinct values, in order of
+  first occurrence, are the ordinal terms. A row has ordinal n if any form
+  of n (ORDINAL_FORMS) is a whole word of its title or body.
+- points = words + ordinals found + 3 x anchors; possible likewise.
 """
 
 import json
+import re
 import unicodedata
 from dataclasses import dataclass
 from pathlib import Path
@@ -29,9 +42,30 @@ from archways_assistant.fakebackend import (
     is_word_char,
     plural_alternative,
     whole_word_in,
+    whole_word_keys,
 )
 
-RANKS = ("rank_v1",)
+RANKS = ("rank_v1", "rank_v2")
+# rank_v2's ordinal forms (v3-synonyms.md section 5).
+ORDINAL_WORDS = {
+    "first": 1,
+    "una": 1,
+    "unang": 1,
+    "second": 2,
+    "ikalawa": 2,
+    "ikalawang": 2,
+    "third": 3,
+    "ikatlo": 3,
+    "ikatlong": 3,
+    "fourth": 4,
+    "fifth": 5,
+}
+DIGIT_ORDINAL = re.compile(r"[1-5](?:st|nd|rd|th)")
+ORDINAL_FORMS = {
+    n: tuple(f"{n}{s}" for s in ("st", "nd", "rd", "th"))
+    + tuple(w for w, v in ORDINAL_WORDS.items() if v == n)
+    for n in range(1, 6)
+}
 ANCHOR_WEIGHT = 3
 _STOPWORDS_PATH = (
     Path(__file__).resolve().parents[2] / "contracts" / "rank_stopwords_v1.json"
@@ -45,10 +79,15 @@ class Terms:
     words: tuple[str, ...]
     dates: frozenset[tuple[int, int]]
     numbers: frozenset[int]
+    ordinals: tuple[int, ...] = ()  # rank_v2 only
 
     @property
     def possible(self) -> int:
-        return len(self.words) + ANCHOR_WEIGHT * (len(self.dates) + len(self.numbers))
+        return (
+            len(self.words)
+            + len(self.ordinals)
+            + ANCHOR_WEIGHT * (len(self.dates) + len(self.numbers))
+        )
 
 
 def tokens(text: str) -> list[str]:
@@ -63,6 +102,76 @@ def tokens(text: str) -> list[str]:
     if current:
         out.append("".join(current))
     return out
+
+
+def token_spans(text: str) -> list[tuple[int, int]]:
+    """(start, end) of each maximal run of and_v3 word characters, in order."""
+    out, start = [], None
+    for i, ch in enumerate(text):
+        if is_word_char(ch):
+            if start is None:
+                start = i
+        elif start is not None:
+            out.append((start, i))
+            start = None
+    if start is not None:
+        out.append((start, len(text)))
+    return out
+
+
+def ordinal_value(token: str) -> int | None:
+    """rank_v2: the ordinal a token stands for, or None."""
+    if DIGIT_ORDINAL.fullmatch(token):
+        return int(token[0])
+    return ORDINAL_WORDS.get(token)
+
+
+def content_word(token: str, words: list[str]) -> bool:
+    return not (
+        len(token) < 2
+        or any(unicodedata.category(ch) == "Nd" for ch in token)
+        or token in AND_V2_STOPWORDS
+        or token in RANK_STOPWORDS
+        or token in words
+    )
+
+
+def question_terms_v2(question: str) -> Terms:
+    """rank_v2's question terms (module docstring)."""
+    lowered = question.lower()
+    _, rest = claims_and_rest(lowered)
+    chars = list(lowered)
+    words: list[str] = []
+    ordinals: list[int] = []
+    for start, end in token_spans(rest):
+        token = rest[start:end]
+        value = ordinal_value(token)
+        if value is None:
+            if content_word(token, words):
+                words.append(token)
+            continue
+        if value not in ordinals:
+            ordinals.append(value)
+        if DIGIT_ORDINAL.fullmatch(token):
+            chars[start:end] = " " * (end - start)
+    found = claims("".join(chars))
+    return Terms(tuple(words), found.dates, found.numbers, tuple(ordinals))
+
+
+def terms_for(rank: str, question: str) -> Terms:
+    if rank == "rank_v1":
+        return question_terms(question)
+    if rank == "rank_v2":
+        return question_terms_v2(question)
+    raise ValueError(f"unknown rank {rank!r}")
+
+
+def ordinal_found(n: int, title: str, body: str) -> bool:
+    """rank_v2: any form of ordinal n is a whole word of the title or body."""
+    return any(
+        whole_word_in(form, title) or whole_word_in(form, body)
+        for form in ORDINAL_FORMS[n]
+    )
 
 
 def question_terms(question: str) -> Terms:
@@ -84,13 +193,19 @@ def question_terms(question: str) -> Terms:
 def word_found(
     word: str, title: str, body: str, synonyms: dict[str, list[str]] = SYNONYMS
 ) -> bool:
-    """The matcher's one-word test (and_v3 rules; synonyms of the matcher in use)."""
-    if any(alt in title or alt in body for alt in [word, *synonyms.get(word, [])]):
+    """The matcher's one-word test (and_v3 rules; synonyms of the matcher in use).
+
+    Under and_v6 a whole_word key is itself found only as a whole word.
+    """
+    whole = word in whole_word_keys(synonyms)
+    subs = synonyms.get(word, []) if whole else [word, *synonyms.get(word, [])]
+    if any(alt in title or alt in body for alt in subs):
         return True
+    stems = [word] if whole else []
     stem = plural_alternative(word)
-    return stem is not None and (
-        whole_word_in(stem, title) or whole_word_in(stem, body)
-    )
+    if stem is not None:
+        stems.append(stem)
+    return any(whole_word_in(s, title) or whole_word_in(s, body) for s in stems)
 
 
 def row_claims(title: str, body: str) -> tuple[Claims, Claims]:
@@ -104,6 +219,7 @@ def points(
 ) -> int:
     own, merged = row_claims(title, body)
     words = sum(word_found(word, title, body, synonyms) for word in terms.words)
+    words += sum(ordinal_found(n, title, body) for n in terms.ordinals)
     anchors = len(terms.dates & own.dates) + len(terms.numbers & merged.numbers)
     return words + ANCHOR_WEIGHT * anchors
 

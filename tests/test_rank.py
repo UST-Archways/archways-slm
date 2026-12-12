@@ -60,7 +60,7 @@ def test_rank_needs_the_question_and_and_v3():
     with pytest.raises(ValueError):
         search_feed(ROWS, args, NOW, CONTRACT, rank="rank_v1")
     with pytest.raises(ValueError):
-        search_feed(ROWS, args, NOW, CONTRACT, question="q", rank="rank_v2")
+        search_feed(ROWS, args, NOW, CONTRACT, question="q", rank="rank_v3")
 
 
 def test_row_6_has_its_date_past_the_excerpt():

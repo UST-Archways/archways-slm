@@ -50,6 +50,11 @@ Rules, in order:
      matches "drop form." but not "information", "uniform", "platform" or
      "form_id"; "uniforms" adds "uniform"; "exams" adds "exam", which does
      not match "example".
+   - and_v4, and_v5, and_v6: and_v3's rules with synonyms v2, v3 and v4.
+     and_v6 (docs/plans/v3-synonyms.md section 4) adds one rule: a query
+     word in v4's whole_word_keys ("sem", "cr", "2nd", ...) matches only as
+     a whole word, like the plural alternative; its expansions stay
+     substrings (tests/vectors/and_v6_vectors.json).
    - prefix_v2: query, title and body are lowercased and split into words
      (runs of letters and digits; anything else separates words), and
      STOPWORDS are dropped from the query. Each query word of 5 or more
@@ -159,9 +164,29 @@ if frozenset(_SYNONYM_MAP_V3["extra_stopwords"]) != frozenset(
     _SYNONYM_MAP["extra_stopwords"]
 ):
     raise RuntimeError("synonyms v3 must keep v1's extra stopwords")
-MATCHERS = ("and_v1", "prefix_v2", "and_v2", "and_v3", "and_v4", "and_v5")
+# and_v6 (v3 phase, docs/plans/v3-synonyms.md section 4): and_v3's rules with
+# synonyms v4 (v3 plus the v4 terms), and one rule: a query word in the map's
+# whole_word_keys matches only as a WHOLE WORD (never as a substring); its
+# expansions still match as substrings. The same extra stopwords.
+_SYNONYM_MAP_V4 = json.loads(
+    (SYNONYMS_PATH.parent / "search_synonyms_v4.json").read_text(encoding="utf-8")
+)
+SYNONYMS_V4: dict[str, list[str]] = _SYNONYM_MAP_V4["synonyms"]
+WHOLE_WORD_V4 = frozenset(_SYNONYM_MAP_V4["whole_word_keys"])
+if frozenset(_SYNONYM_MAP_V4["extra_stopwords"]) != frozenset(
+    _SYNONYM_MAP["extra_stopwords"]
+):
+    raise RuntimeError("synonyms v4 must keep v1's extra stopwords")
+if not WHOLE_WORD_V4 <= SYNONYMS_V4.keys():
+    raise RuntimeError("every whole-word key must be a key of synonyms v4")
+MATCHERS = ("and_v1", "prefix_v2", "and_v2", "and_v3", "and_v4", "and_v5", "and_v6")
 # The matchers that use and_v3's rules, with their synonym maps.
-AND_V3_RULES = {"and_v3": SYNONYMS, "and_v4": SYNONYMS_V2, "and_v5": SYNONYMS_V3}
+AND_V3_RULES = {
+    "and_v3": SYNONYMS,
+    "and_v4": SYNONYMS_V2,
+    "and_v5": SYNONYMS_V3,
+    "and_v6": SYNONYMS_V4,
+}
 # and_v2 replaced and_v1 on 2026-10-31, and and_v3 replaced and_v2 on
 # 2026-11-07 (devlog); the older matchers stay for comparisons.
 DEFAULT_MATCHER = "and_v3"
@@ -220,14 +245,33 @@ def word_regex(stem: str) -> str:
     return r"\m" + escaped + r"\M"
 
 
+def whole_word_keys(synonyms: dict[str, list[str]]) -> frozenset[str]:
+    """The keys of this synonym map that match only as whole words (and_v6).
+
+    Tied to the map itself, so every user of the v4 map (the matcher, rank's
+    one-word test, the excerpt window) applies the same rule.
+    """
+    return WHOLE_WORD_V4 if synonyms is SYNONYMS_V4 else frozenset()
+
+
 def plural_groups(
     query: str, synonyms: dict[str, list[str]] = SYNONYMS
 ) -> list[tuple[list[str], list[str]]]:
-    """and_v3 groups: (word and its synonyms, [plural alternative] or [])."""
-    return [
-        (group, [] if (stem := plural_alternative(group[0])) is None else [stem])
-        for group in synonym_groups(query, synonyms)
-    ]
+    """and_v3 groups: (substring alternatives, whole-word alternatives).
+
+    The substring alternatives are the word and its synonyms; the whole-word
+    ones are its plural alternative, if any. A whole_word key (and_v6) moves
+    from the first list to the front of the second.
+    """
+    whole = whole_word_keys(synonyms)
+    out = []
+    for group in synonym_groups(query, synonyms):
+        stems = [] if (stem := plural_alternative(group[0])) is None else [stem]
+        if group[0] in whole:
+            out.append((group[1:], [group[0], *stems]))
+        else:
+            out.append((group, stems))
+    return out
 
 
 def synonym_groups(
@@ -317,8 +361,8 @@ def search_announcements(
         from archways_assistant import rank as ranking  # rank imports this module
 
         if rank not in ranking.RANKS or matcher not in AND_V3_RULES or question is None:
-            raise ValueError("rank_v1 needs an and_v3-rules matcher, and the question")
-        terms = ranking.question_terms(question)
+            raise ValueError("rank needs an and_v3-rules matcher, and the question")
+        terms = ranking.terms_for(rank, question)
     schema = contract["$defs"]["arguments"]
     errors = [
         error.message for error in Draft202012Validator(schema).iter_errors(arguments)
