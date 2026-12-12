@@ -1,0 +1,441 @@
+{
+ "$comment": "and_v6 parity vectors, HAND-WRITTEN 2026-12-12 after the v4 checks and before any and_v6 code or v3 dev run (docs/plans/v3-synonyms.md, sections 4 and 6). Expected ids and rank_v1 points worked out by hand under and_v6 (search_synonyms_v4, whole_word_keys) and and_v5 (v3). Each question equals its query. Synthetic rows only. W1-W8: one case per Step 1 collision. Never regenerate from the implementation.",
+ "format": "archways and_v6 vectors v1",
+ "matcher": "and_v6",
+ "synonyms": "search_synonyms_v4",
+ "synonyms_sha256": "530135fd2ea39bfdc2fb9d8546e059acc151a5436f4bc68473e60d4cd745e0d8",
+ "rank": "rank_v1",
+ "now": "2026-12-10T10:00:00+08:00",
+ "details": [
+  {
+   "id": 1,
+   "title": "Seminar on Research Ethics",
+   "body": "A seminar for graduate students will be held in the auditorium.",
+   "priority": "NORMAL",
+   "officeName": "Test Office",
+   "publishedAt": "2026-12-09T09:00:00+08:00",
+   "version": 1,
+   "attachments": []
+  },
+  {
+   "id": 2,
+   "title": "Information Dissemination Policy",
+   "body": "Notices are disseminated through the portal.",
+   "priority": "NORMAL",
+   "officeName": "Test Office",
+   "publishedAt": "2026-12-08T09:00:00+08:00",
+   "version": 1,
+   "attachments": []
+  },
+  {
+   "id": 3,
+   "title": "Accreditation Visit",
+   "body": "The accreditation team visits the College of Nursing.",
+   "priority": "NORMAL",
+   "officeName": "Test Office",
+   "publishedAt": "2026-12-07T09:00:00+08:00",
+   "version": 1,
+   "attachments": []
+  },
+  {
+   "id": 4,
+   "title": "Deadline of Requirements",
+   "body": "The deadline for requirements is extended.",
+   "priority": "NORMAL",
+   "officeName": "Test Office",
+   "publishedAt": "2026-12-06T09:00:00+08:00",
+   "version": 1,
+   "attachments": []
+  },
+  {
+   "id": 5,
+   "title": "Monitor Replacement",
+   "body": "Lab monitors will be replaced next week.",
+   "priority": "NORMAL",
+   "officeName": "Test Office",
+   "publishedAt": "2026-12-05T09:00:00+08:00",
+   "version": 1,
+   "attachments": []
+  },
+  {
+   "id": 6,
+   "title": "Fees Including Miscellaneous",
+   "body": "Fees including laboratory charges are posted.",
+   "priority": "NORMAL",
+   "officeName": "Test Office",
+   "publishedAt": "2026-12-04T09:00:00+08:00",
+   "version": 1,
+   "attachments": []
+  },
+  {
+   "id": 7,
+   "title": "Unauthorized Use of Facilities",
+   "body": "Unauthorized use of rooms is not allowed.",
+   "priority": "NORMAL",
+   "officeName": "Test Office",
+   "publishedAt": "2026-12-03T09:00:00+08:00",
+   "version": 1,
+   "attachments": []
+  },
+  {
+   "id": 8,
+   "title": "Message to Professors",
+   "body": "All professors must submit grades.",
+   "priority": "NORMAL",
+   "officeName": "Test Office",
+   "publishedAt": "2026-12-02T09:00:00+08:00",
+   "version": 1,
+   "attachments": []
+  },
+  {
+   "id": 9,
+   "title": "Start of Regular Classes for the Second Term",
+   "body": "Classes for the Second Term begin on January 15, 2027.",
+   "priority": "NORMAL",
+   "officeName": "Test Office",
+   "publishedAt": "2026-12-01T09:00:00+08:00",
+   "version": 1,
+   "attachments": []
+  },
+  {
+   "id": 10,
+   "title": "Release of Grades for the First Term",
+   "body": "Grades for the First Term start appearing on the portal.",
+   "priority": "NORMAL",
+   "officeName": "Test Office",
+   "publishedAt": "2026-11-30T09:00:00+08:00",
+   "version": 1,
+   "attachments": []
+  },
+  {
+   "id": 11,
+   "title": "Comfort Room Repairs",
+   "body": "The comfort room on the 2nd floor is closed.",
+   "priority": "NORMAL",
+   "officeName": "Test Office",
+   "publishedAt": "2026-11-29T09:00:00+08:00",
+   "version": 1,
+   "attachments": []
+  },
+  {
+   "id": 12,
+   "title": "Request for Transcript",
+   "body": "Transcript requests are processed in five days.",
+   "priority": "NORMAL",
+   "officeName": "Test Office",
+   "publishedAt": "2026-11-27T09:00:00+08:00",
+   "version": 1,
+   "attachments": []
+  },
+  {
+   "id": 13,
+   "title": "Claiming of TOR",
+   "body": "Claim your TOR at the window.",
+   "priority": "NORMAL",
+   "officeName": "Test Office",
+   "publishedAt": "2026-11-25T09:00:00+08:00",
+   "version": 1,
+   "attachments": []
+  }
+ ],
+ "cases": [
+  {
+   "name": "W1: whole-word key 'sem' does not match 'seminar'",
+   "question": "sem graduate",
+   "arguments": {
+    "query": "sem graduate",
+    "days": 30
+   },
+   "and_v6": {
+    "expected_ids": [],
+    "expected_points": []
+   },
+   "and_v5": {
+    "expected_ids": [
+     "1"
+    ],
+    "expected_points": [
+     2
+    ]
+   },
+   "collision": "seminar"
+  },
+  {
+   "name": "W2: whole-word key 'sem' does not match 'disseminated'/'dissemination'; its phrase expansion 'first term' does match",
+   "question": "sem portal",
+   "arguments": {
+    "query": "sem portal",
+    "days": 30
+   },
+   "and_v6": {
+    "expected_ids": [
+     "10"
+    ],
+    "expected_points": [
+     2
+    ]
+   },
+   "and_v5": {
+    "expected_ids": [
+     "2"
+    ],
+    "expected_points": [
+     2
+    ]
+   },
+   "collision": "disseminated"
+  },
+  {
+   "name": "W3: whole-word key 'cr' does not match 'accreditation'",
+   "question": "cr nursing",
+   "arguments": {
+    "query": "cr nursing",
+    "days": 30
+   },
+   "and_v6": {
+    "expected_ids": [],
+    "expected_points": []
+   },
+   "and_v5": {
+    "expected_ids": [
+     "3"
+    ],
+    "expected_points": [
+     2
+    ]
+   },
+   "collision": "accreditation"
+  },
+  {
+   "name": "W4: whole-word key 'dl' does not match 'deadline'",
+   "question": "dl requirements",
+   "arguments": {
+    "query": "dl requirements",
+    "days": 30
+   },
+   "and_v6": {
+    "expected_ids": [],
+    "expected_points": []
+   },
+   "and_v5": {
+    "expected_ids": [
+     "4"
+    ],
+    "expected_points": [
+     2
+    ]
+   },
+   "collision": "deadline"
+  },
+  {
+   "name": "W5: whole-word key 'tor' does not match 'monitor'",
+   "question": "tor replaced",
+   "arguments": {
+    "query": "tor replaced",
+    "days": 30
+   },
+   "and_v6": {
+    "expected_ids": [],
+    "expected_points": []
+   },
+   "and_v5": {
+    "expected_ids": [
+     "5"
+    ],
+    "expected_points": [
+     2
+    ]
+   },
+   "collision": "monitor"
+  },
+  {
+   "name": "W6: whole-word key 'inc' does not match 'including'",
+   "question": "inc laboratory",
+   "arguments": {
+    "query": "inc laboratory",
+    "days": 30
+   },
+   "and_v6": {
+    "expected_ids": [],
+    "expected_points": []
+   },
+   "and_v5": {
+    "expected_ids": [
+     "6"
+    ],
+    "expected_points": [
+     2
+    ]
+   },
+   "collision": "including"
+  },
+  {
+   "name": "W7: 'una' was dropped from v4 (V1), so it still matches 'unauthorized' as a substring under and_v6",
+   "question": "una rooms",
+   "arguments": {
+    "query": "una rooms",
+    "days": 30
+   },
+   "and_v6": {
+    "expected_ids": [
+     "7"
+    ],
+    "expected_points": [
+     2
+    ]
+   },
+   "and_v5": {
+    "expected_ids": [
+     "7"
+    ],
+    "expected_points": [
+     2
+    ]
+   },
+   "collision": "unauthorized"
+  },
+  {
+   "name": "W8: whole-word key 'prof' does not match 'professors' itself, but its expansion 'professor' does",
+   "question": "prof grades",
+   "arguments": {
+    "query": "prof grades",
+    "days": 30
+   },
+   "and_v6": {
+    "expected_ids": [
+     "8"
+    ],
+    "expected_points": [
+     2
+    ]
+   },
+   "and_v5": {
+    "expected_ids": [
+     "8"
+    ],
+    "expected_points": [
+     2
+    ]
+   },
+   "collision": "professors"
+  },
+  {
+   "name": "W9: ordinal key '2nd' (second) AND phrase expansions of 'semester'; rank_v1 keeps the number anchor 2",
+   "question": "2nd semester",
+   "arguments": {
+    "query": "2nd semester",
+    "days": 30
+   },
+   "and_v6": {
+    "expected_ids": [
+     "9"
+    ],
+    "expected_points": [
+     1
+    ]
+   },
+   "and_v5": {
+    "expected_ids": [],
+    "expected_points": []
+   }
+  },
+  {
+   "name": "W10: a v3 key is unchanged (klase -> class)",
+   "question": "klase",
+   "arguments": {
+    "query": "klase",
+    "days": 30
+   },
+   "and_v6": {
+    "expected_ids": [
+     "9"
+    ],
+    "expected_points": [
+     1
+    ]
+   },
+   "and_v5": {
+    "expected_ids": [
+     "9"
+    ],
+    "expected_points": [
+     1
+    ]
+   }
+  },
+  {
+   "name": "W11: 'cr' found through its expansion 'comfort room'",
+   "question": "cr closed",
+   "arguments": {
+    "query": "cr closed",
+    "days": 30
+   },
+   "and_v6": {
+    "expected_ids": [
+     "11"
+    ],
+    "expected_points": [
+     2
+    ]
+   },
+   "and_v5": {
+    "expected_ids": [],
+    "expected_points": []
+   }
+  },
+  {
+   "name": "W12: whole-word key 'tor' matches 'TOR' as a word and 'transcript'; and_v5 matches auditorium, monitor, laboratory",
+   "question": "tor",
+   "arguments": {
+    "query": "tor",
+    "days": 30
+   },
+   "and_v6": {
+    "expected_ids": [
+     "12",
+     "13"
+    ],
+    "expected_points": [
+     1,
+     1
+    ]
+   },
+   "and_v5": {
+    "expected_ids": [
+     "1",
+     "5",
+     "6",
+     "13"
+    ],
+    "expected_points": [
+     1,
+     1,
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "name": "W13: the v3 key 'semestre' gains the phrase expansions",
+   "question": "semestre",
+   "arguments": {
+    "query": "semestre",
+    "days": 30
+   },
+   "and_v6": {
+    "expected_ids": [
+     "9",
+     "10"
+    ],
+    "expected_points": [
+     1,
+     1
+    ]
+   },
+   "and_v5": {
+    "expected_ids": [],
+    "expected_points": []
+   }
+  }
+ ]
+}

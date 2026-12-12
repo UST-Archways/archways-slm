@@ -1,0 +1,484 @@
+{
+ "$comment": "rank_v2 parity vectors, HAND-WRITTEN 2026-12-12 before any rank_v2 code or v3 dev run (docs/plans/v3-synonyms.md, sections 5 and 6). Expected terms, ids and points worked out by hand under matcher and_v6 with rank_v2, and with rank_v1 for contrast. Dates are MM-DD, numbers decimal strings, ordinals integers in first-occurrence order. Synthetic rows only. Never regenerate from the implementation.",
+ "format": "archways rank_v2 vectors v1",
+ "rank": "rank_v2",
+ "matcher": "and_v6",
+ "now": "2026-12-10T10:00:00+08:00",
+ "details": [
+  {
+   "id": 1,
+   "title": "Start of Regular Classes for the Second Term",
+   "body": "Regular classes for the Second Term start on January 15, 2027.",
+   "priority": "NORMAL",
+   "officeName": "Test Office",
+   "publishedAt": "2026-12-01T09:00:00+08:00",
+   "version": 1,
+   "attachments": []
+  },
+  {
+   "id": 2,
+   "title": "Release of Grades for the First Term",
+   "body": "Grades for the First Term start appearing on the portal.",
+   "priority": "NORMAL",
+   "officeName": "Test Office",
+   "publishedAt": "2026-12-03T09:00:00+08:00",
+   "version": 1,
+   "attachments": []
+  },
+  {
+   "id": 3,
+   "title": "Third Year Orientation",
+   "body": "Orientation for 3rd year students starts on November 2nd.",
+   "priority": "NORMAL",
+   "officeName": "Test Office",
+   "publishedAt": "2026-12-02T09:00:00+08:00",
+   "version": 1,
+   "attachments": []
+  },
+  {
+   "id": 4,
+   "title": "Gate 2 Closure",
+   "body": "Gate 2 is closed for repairs; classes start late.",
+   "priority": "NORMAL",
+   "officeName": "Test Office",
+   "publishedAt": "2026-12-04T09:00:00+08:00",
+   "version": 1,
+   "attachments": []
+  },
+  {
+   "id": 5,
+   "title": "415th Foundation Anniversary",
+   "body": "The 415th anniversary theme is announced.",
+   "priority": "NORMAL",
+   "officeName": "Test Office",
+   "publishedAt": "2026-12-05T09:00:00+08:00",
+   "version": 1,
+   "attachments": []
+  },
+  {
+   "id": 6,
+   "title": "Unang Araw ng Klase",
+   "body": "Ang unang araw ng klase ay sa Lunes.",
+   "priority": "NORMAL",
+   "officeName": "Test Office",
+   "publishedAt": "2026-11-30T09:00:00+08:00",
+   "version": 1,
+   "attachments": []
+  },
+  {
+   "id": 7,
+   "title": "Unauthorized Grade Changes",
+   "body": "Unauthorized grade changes are void.",
+   "priority": "NORMAL",
+   "officeName": "Test Office",
+   "publishedAt": "2026-11-29T09:00:00+08:00",
+   "version": 1,
+   "attachments": []
+  }
+ ],
+ "cases": [
+  {
+   "name": "R1: the 2nd-semester bug: rank_v1 puts the First Term row first (tie, newest); rank_v2's ordinal puts the Second Term row first",
+   "question": "When does the 2nd semester start?",
+   "arguments": {
+    "query": "semester",
+    "days": 30
+   },
+   "rank_v2": {
+    "terms": {
+     "words": [
+      "does",
+      "semester",
+      "start"
+     ],
+     "ordinals": [
+      2
+     ],
+     "dates": [],
+     "numbers": [],
+     "possible": 4
+    },
+    "expected_ids": [
+     "1",
+     "2"
+    ],
+    "expected_points": [
+     3,
+     2
+    ]
+   },
+   "rank_v1": {
+    "terms": {
+     "words": [
+      "does",
+      "semester",
+      "start"
+     ],
+     "ordinals": [],
+     "dates": [],
+     "numbers": [
+      "2"
+     ],
+     "possible": 6
+    },
+    "expected_ids": [
+     "2",
+     "1"
+    ],
+    "expected_points": [
+     2,
+     2
+    ]
+   }
+  },
+  {
+   "name": "R2: '415th' is above 5, so it stays a number anchor",
+   "question": "What is the theme of the 415th anniversary?",
+   "arguments": {
+    "query": "anniversary",
+    "days": 30
+   },
+   "rank_v2": {
+    "terms": {
+     "words": [
+      "theme",
+      "anniversary"
+     ],
+     "ordinals": [],
+     "dates": [],
+     "numbers": [
+      "415"
+     ],
+     "possible": 5
+    },
+    "expected_ids": [
+     "5"
+    ],
+    "expected_points": [
+     5
+    ]
+   },
+   "rank_v1": {
+    "terms": {
+     "words": [
+      "theme",
+      "anniversary"
+     ],
+     "ordinals": [],
+     "dates": [],
+     "numbers": [
+      "415"
+     ],
+     "possible": 5
+    },
+    "expected_ids": [
+     "5"
+    ],
+    "expected_points": [
+     5
+    ]
+   }
+  },
+  {
+   "name": "R3: an ordinal inside a parsed date ('November 2nd') stays a date",
+   "question": "Orientation on November 2nd?",
+   "arguments": {
+    "query": "orientation",
+    "days": 30
+   },
+   "rank_v2": {
+    "terms": {
+     "words": [
+      "orientation"
+     ],
+     "ordinals": [],
+     "dates": [
+      "11-02"
+     ],
+     "numbers": [],
+     "possible": 4
+    },
+    "expected_ids": [
+     "3"
+    ],
+    "expected_points": [
+     4
+    ]
+   },
+   "rank_v1": {
+    "terms": {
+     "words": [
+      "orientation"
+     ],
+     "ordinals": [],
+     "dates": [
+      "11-02"
+     ],
+     "numbers": [],
+     "possible": 4
+    },
+    "expected_ids": [
+     "3"
+    ],
+    "expected_points": [
+     4
+    ]
+   }
+  },
+  {
+   "name": "R4: a digit '2' written elsewhere stays a number anchor; only the ordinal token is blanked",
+   "question": "Is Gate 2 closed in the 2nd term?",
+   "arguments": {
+    "query": "closed",
+    "days": 30
+   },
+   "rank_v2": {
+    "terms": {
+     "words": [
+      "gate",
+      "closed",
+      "term"
+     ],
+     "ordinals": [
+      2
+     ],
+     "dates": [],
+     "numbers": [
+      "2"
+     ],
+     "possible": 7
+    },
+    "expected_ids": [
+     "4"
+    ],
+    "expected_points": [
+     5
+    ]
+   },
+   "rank_v1": {
+    "terms": {
+     "words": [
+      "gate",
+      "closed",
+      "term"
+     ],
+     "ordinals": [],
+     "dates": [],
+     "numbers": [
+      "2"
+     ],
+     "possible": 6
+    },
+    "expected_ids": [
+     "4"
+    ],
+    "expected_points": [
+     5
+    ]
+   }
+  },
+  {
+   "name": "R5: Filipino word form 'unang' is ordinal 1 and is not also a content word",
+   "question": "Kailan ang unang araw ng klase?",
+   "arguments": {
+    "query": "klase",
+    "days": 30
+   },
+   "rank_v2": {
+    "terms": {
+     "words": [
+      "araw",
+      "klase"
+     ],
+     "ordinals": [
+      1
+     ],
+     "dates": [],
+     "numbers": [],
+     "possible": 3
+    },
+    "expected_ids": [
+     "6",
+     "4",
+     "1"
+    ],
+    "expected_points": [
+     3,
+     1,
+     1
+    ]
+   },
+   "rank_v1": {
+    "terms": {
+     "words": [
+      "unang",
+      "araw",
+      "klase"
+     ],
+     "ordinals": [],
+     "dates": [],
+     "numbers": [],
+     "possible": 3
+    },
+    "expected_ids": [
+     "6",
+     "4",
+     "1"
+    ],
+    "expected_points": [
+     3,
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "name": "R6: ordinal 'una' is found only as a whole word (not in 'unauthorized'); rank_v1 found it as a substring",
+   "question": "una grades",
+   "arguments": {
+    "query": "grades",
+    "days": 30
+   },
+   "rank_v2": {
+    "terms": {
+     "words": [
+      "grades"
+     ],
+     "ordinals": [
+      1
+     ],
+     "dates": [],
+     "numbers": [],
+     "possible": 2
+    },
+    "expected_ids": [
+     "2",
+     "7"
+    ],
+    "expected_points": [
+     2,
+     1
+    ]
+   },
+   "rank_v1": {
+    "terms": {
+     "words": [
+      "una",
+      "grades"
+     ],
+     "ordinals": [],
+     "dates": [],
+     "numbers": [],
+     "possible": 2
+    },
+    "expected_ids": [
+     "7",
+     "2"
+    ],
+    "expected_points": [
+     2,
+     1
+    ]
+   }
+  },
+  {
+   "name": "R7: digit ordinal '3rd' found as '3rd'/'third' in the row; rank_v1 used the number anchor 3",
+   "question": "3rd year orientation",
+   "arguments": {
+    "query": "orientation",
+    "days": 30
+   },
+   "rank_v2": {
+    "terms": {
+     "words": [
+      "year",
+      "orientation"
+     ],
+     "ordinals": [
+      3
+     ],
+     "dates": [],
+     "numbers": [],
+     "possible": 3
+    },
+    "expected_ids": [
+     "3"
+    ],
+    "expected_points": [
+     3
+    ]
+   },
+   "rank_v1": {
+    "terms": {
+     "words": [
+      "year",
+      "orientation"
+     ],
+     "ordinals": [],
+     "dates": [],
+     "numbers": [
+      "3"
+     ],
+     "possible": 5
+    },
+    "expected_ids": [
+     "3"
+    ],
+    "expected_points": [
+     5
+    ]
+   }
+  },
+  {
+   "name": "R8: English word form 'second' is ordinal 2, counted once",
+   "question": "second term start",
+   "arguments": {
+    "query": "term",
+    "days": 30
+   },
+   "rank_v2": {
+    "terms": {
+     "words": [
+      "term",
+      "start"
+     ],
+     "ordinals": [
+      2
+     ],
+     "dates": [],
+     "numbers": [],
+     "possible": 3
+    },
+    "expected_ids": [
+     "1",
+     "2"
+    ],
+    "expected_points": [
+     3,
+     2
+    ]
+   },
+   "rank_v1": {
+    "terms": {
+     "words": [
+      "second",
+      "term",
+      "start"
+     ],
+     "ordinals": [],
+     "dates": [],
+     "numbers": [],
+     "possible": 3
+    },
+    "expected_ids": [
+     "1",
+     "2"
+    ],
+    "expected_points": [
+     3,
+     2
+    ]
+   }
+  }
+ ]
+}
