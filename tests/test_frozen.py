@@ -3,7 +3,7 @@
 from pathlib import Path
 
 from archways_assistant import assistant
-from archways_assistant.frozen import FINAL, FINAL_V2, Config, ConfigV2
+from archways_assistant.frozen import FINAL, FINAL_V2, FINAL_V3, Config, ConfigV2
 
 ROOT = Path(__file__).resolve().parents[1]
 GENERATED = ROOT / "assistant-ts" / "src" / "generated.ts"
@@ -40,11 +40,18 @@ def test_final_v2_is_the_v2_kept_set():
     )
 
 
-def test_the_phone_defaults_are_generated_from_final_v2():
+def test_final_v3_is_final_v2_plus_and_v6_and_rank_v2():
+    # v3 freeze (user, 2026-12-12): FINAL_V2 + and_v6 + rank_v2.
+    from dataclasses import replace
+
+    assert FINAL_V3 == replace(FINAL_V2, matcher="and_v6", rank="rank_v2")
+
+
+def test_the_phone_defaults_are_generated_from_final_v3():
     text = GENERATED.read_text(encoding="utf-8")
     for name, value in (
-        ("PHONE_RANK", '"rank_v1"'),
-        ("PHONE_MATCHER", '"and_v5"'),
+        ("PHONE_RANK", '"rank_v2"'),
+        ("PHONE_MATCHER", '"and_v6"'),
         ("PHONE_RETRY", "null"),
         ("PHONE_EXCERPT", "null"),
         ("PHONE_STRIP_NF", '"strip_nf_v1"'),

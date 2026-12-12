@@ -21,6 +21,13 @@ held-out record and the base of eval_heldout.py --config shipped (the v2
 baseline). eval_heldout.py --config final_v2 runs FINAL_V2 + window_v1
 (archways_assistant.phone) on the v2 held-out file. Never edit FINAL_V2
 after the v2 final run; a later change is a v3 on a new held-out set.
+
+v3 (docs/plans/v3-synonyms.md; frozen 2026-12-12, user approval): FINAL_V3 =
+FINAL_V2 + and_v6 (synonyms v4, whole-word keys) + rank_v2 (ordinals). From
+its freeze the phone defaults (PHONE_*) come from FINAL_V3. Both held-out
+sets are closed, so FINAL_V3 was measured on dev sets only (devlog
+2026-12-12). FINAL_V2 is unchanged as the v2 record and the config of
+eval_heldout.py --config final_v2. Never edit FINAL_V3; a change is a v4.
 """
 
 from dataclasses import dataclass
@@ -68,6 +75,22 @@ class ConfigV2:
 FINAL_V2 = ConfigV2(
     rank="rank_v1",
     matcher="and_v5",
+    retry=None,
+    excerpt=None,
+    strip_nf="strip_nf_v1",
+    answer_prompt="prompts/e2e_answer_v1.txt",
+    contradiction="contradiction_v1",
+    echo="echo_v1",
+    past_date="past_date_v1",
+    extract="extract_v1",
+)
+
+# Kept (2026-12-12, user decision): and_v6 (helpful +3 on synonym25, nothing
+# worse on any dev set) and rank_v2 (design evidence: vector R1, the phone
+# bug's tie; no dev case has that tie). Everything else is FINAL_V2's.
+FINAL_V3 = ConfigV2(
+    rank="rank_v2",
+    matcher="and_v6",
     retry=None,
     excerpt=None,
     strip_nf="strip_nf_v1",
